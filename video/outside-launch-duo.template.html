@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>outside · Launch Film (Duo)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Radio+Canada+Big:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #7F9147; --brand-light: #C7D398; --brand-pressed: #6C7B3C;
+    --cream: #FBF5E8; --surface: #FEFFF9; --ink: #262626; --ink-2: #7B797A;
+    --orange: #EDBF76; --brown: #7F462D; --info: #486DB1; --info-light: #BED6EA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0e170b; }
+  body { font-family: "Inter Tight", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+
+  /* Backdrop */
+  .bg { position: absolute; left: -110px; top: -110px; width: 1300px; height: 2140px; object-fit: cover; will-change: transform; }
+  #shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,24,10,.62) 0%, rgba(14,24,10,.18) 38%, rgba(14,24,10,.22) 70%, rgba(14,24,10,.6) 100%); }
+  .bokeh { position: absolute; border-radius: 50%; }
+
+  /* Captions */
+  .cap { position: absolute; left: 60px; right: 60px; top: 150px; text-align: center; color: var(--cream); opacity: 0; }
+  .cap h2 { font-family: "Radio Canada Big", sans-serif; font-weight: 700; font-size: 74px; line-height: 1.05; letter-spacing: -2px; text-shadow: 0 4px 30px rgba(0,0,0,.25); }
+  .cap p { margin-top: 18px; font-size: 32px; line-height: 1.35; font-weight: 500; opacity: .82; }
+
+  /* Duo rig: two iPhones side by side, the right one set a little lower */
+  #rig { position: absolute; left: 0; top: 540px; width: 1080px; height: 1120px; transform-origin: 540px 560px; will-change: transform; }
+  .ph { position: absolute; left: 0; top: 0; width: 632px; height: 1333px; transform-origin: 0 0; will-change: transform; }
+  .shadow { position: absolute; left: 40px; right: 40px; bottom: -70px; height: 120px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.45), rgba(0,0,0,0) 70%); }
+  .phone { position: absolute; inset: 0; border-radius: 96px;
+    background: linear-gradient(140deg, #5a5d57 0%, #2a2c29 30%, #1c1d1b 60%, #4d504a 100%);
+    box-shadow: 0 60px 120px rgba(0,0,0,.45), 0 20px 40px rgba(0,0,0,.3), inset 0 0 0 2px rgba(255,255,255,.16), inset 0 0 0 7px #121311; }
+  .phone::before { content: ""; position: absolute; right: -5px; top: 330px; width: 6px; height: 150px; border-radius: 3px; background: #3a3c38; }
+  .phone::after { content: ""; position: absolute; left: -5px; top: 290px; width: 6px; height: 90px; border-radius: 3px; background: #3a3c38; box-shadow: 0 130px 0 #3a3c38; }
+  .screen { position: absolute; left: 16px; top: 16px; width: 600px; height: 1301px; border-radius: 80px; overflow: hidden; background: var(--surface); }
+  .layer { position: absolute; inset: 0; will-change: transform, opacity; }
+  .layer > img.full { position: absolute; left: 0; top: 0; width: 600px; display: block; }
+  .island { position: absolute; left: 50%; top: 20px; width: 170px; height: 50px; margin-left: -85px; border-radius: 26px; background: #000; z-index: 20; }
+  .glare { position: absolute; inset: 0; border-radius: 80px; pointer-events: none; z-index: 21;
+    background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.10) 45%, rgba(255,255,255,0) 55%); }
+  .tap { position: absolute; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; z-index: 30; opacity: 0;
+    background: rgba(255,255,255,.55); box-shadow: 0 0 0 2px rgba(38,38,38,.12), 0 6px 18px rgba(0,0,0,.18); }
+
+  #feed { position: absolute; left: 0; top: 0; width: 600px; will-change: transform; }
+  #statusbar { position: absolute; left: 0; top: 0; width: 600px; z-index: 3; }
+  #tabbar { position: absolute; left: 0; bottom: 0; width: 600px; z-index: 3; }
+  #notif-list { position: absolute; left: 0; top: 0; width: 600px; will-change: transform; }
+
+  /* Lock screen */
+  #L-lock { background: #1d2a18; }
+  #lock-wall { position: absolute; inset: 0; width: 600px; height: 1301px; object-fit: cover; }
+  #lock-date { position: absolute; top: 130px; width: 100%; text-align: center; color: rgba(255,255,255,.92); font: 600 30px "Inter Tight"; }
+  #lock-time { position: absolute; top: 160px; width: 100%; text-align: center; color: rgba(255,255,255,.95); font: 600 168px "Radio Canada Big"; letter-spacing: -4px; }
+  .notif { position: absolute; left: 22px; right: 22px; top: 430px; padding: 22px 24px; border-radius: 40px; display: flex; gap: 18px; align-items: flex-start;
+    background: rgba(250,250,244,.86); box-shadow: 0 10px 40px rgba(0,0,0,.18); color: var(--ink); will-change: transform, opacity; }
+  .app-icon { flex: none; width: 70px; height: 70px; border-radius: 18px; background: var(--brand); display: grid; place-items: center; }
+  .app-icon svg { width: 46px; color: var(--cream); margin-top: -8px; }
+  .notif .body { flex: 1; min-width: 0; }
+  .notif .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .notif .title { font: 600 27px/1.25 "Inter Tight"; }
+  .notif .time { font: 400 23px "Inter Tight"; color: rgba(38,38,38,.55); }
+  .notif .text { font: 400 26px/1.32 "Inter Tight"; color: rgba(38,38,38,.86); margin-top: 3px; }
+
+  /* Floating callouts */
+  .chip { position: absolute; display: flex; align-items: center; gap: 14px; padding: 20px 28px; border-radius: 999px; white-space: nowrap; opacity: 0;
+    background: rgba(254,255,249,.94); color: var(--ink); font: 600 30px "Inter Tight"; box-shadow: 0 24px 60px rgba(0,0,0,.28); will-change: transform, opacity; z-index: 40; }
+  .chip .e { font-size: 34px; }
+  .chip .dot { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fff; margin-left: -18px; }
+  .chip .dot:first-child { margin-left: 0; }
+
+  #confetti { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+  .cf { position: absolute; left: 0; top: 0; border-radius: 3px; will-change: transform; }
+
+  .brand { position: absolute; left: 0; right: 0; text-align: center; color: var(--cream); }
+  #intro { top: 660px; }
+  #end { top: 700px; opacity: 0; }
+  .mark svg { width: 230px; height: auto; }
+  .word { display: inline-block; margin-top: 28px; }
+  .word svg { width: 400px; height: auto; display: block; }
+  .tag { margin-top: 44px; font: 600 48px "Radio Canada Big"; letter-spacing: -.5px; }
+  .tag-sub { margin-top: 18px; font: 500 30px "Inter Tight"; opacity: .78; letter-spacing: .5px; }
+  #fadeout { position: absolute; inset: 0; background: #0e170b; opacity: 0; z-index: 99; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img class="bg" id="bg-blur" src="assets/bg-blur.jpg" alt="">
+  <img class="bg" id="bg-soft" src="assets/bg-soft.jpg" alt="">
+  <div id="bokeh"></div>
+  <div id="shade"></div>
+
+  <div class="brand" id="intro">
+    <div class="mark" id="intro-mark">{{LOGOMARK}}</div>
+    <div class="word" id="intro-word">{{WORDTYPE}}</div>
+    <div class="tag" id="intro-tag">Find your people, outside.</div>
+  </div>
+
+  <div class="cap" id="c1"><h2>Discover what's on<br>near you.</h2><p>Walks, runs, swims and games, all in one place.</p></div>
+  <div class="cap" id="c2"><h2>Find one that<br>feels right.</h2><p>See the plan, the place and who's going.</p></div>
+  <div class="cap" id="c3"><h2>Join in one tap.</h2><p>No DMs. No waiting to be let in.</p></div>
+  <div class="cap" id="c4"><h2>Never miss<br>the plan.</h2><p>Reminders before every activity.</p></div>
+  <div class="cap" id="c5"><h2>Then just<br>show up.</h2><p>Your people are already out there.</p></div>
+
+  <div id="rig">
+    <!-- Phone A (left): Discover feed, then lock screen, then the joined activity -->
+    <div class="ph" id="phA">
+      <div class="shadow"></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="layer" id="A-discover">
+            <img id="feed" src="assets/discover.jpg" alt="">
+            <img id="statusbar" src="assets/statusbar.png" alt="">
+            <img id="tabbar" src="assets/tabbar.png" alt="">
+          </div>
+          <div class="layer" id="L-lock">
+            <img id="lock-wall" src="assets/lock-wall.jpg" alt="">
+            <div id="lock-date">Saturday 19 July</div>
+            <div id="lock-time">1:00</div>
+            <div class="notif" id="n1">
+              <div class="app-icon">{{LOGOMARK}}</div>
+              <div class="body">
+                <div class="row"><span class="title">Morning Walk starts in 1 hour</span><span class="time">now</span></div>
+                <div class="text">10 people are going. Meet at Gecko Coffeehouse, Shoreditch.</div>
+              </div>
+            </div>
+            <div class="notif" id="n2">
+              <div class="app-icon">{{LOGOMARK}}</div>
+              <div class="body">
+                <div class="row"><span class="title">Tolu · Morning Walk</span><span class="time">now</span></div>
+                <div class="text">See you at the coffee shop! 👋</div>
+              </div>
+            </div>
+          </div>
+          <div class="layer" id="A-joined"><img class="full" src="assets/joined.jpg" alt=""></div>
+          <div class="tap" id="tapA"></div>
+          <div class="island"></div>
+          <div class="glare"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phone B (right): map view, then the activity detail, You're In, and notifications -->
+    <div class="ph" id="phB">
+      <div class="shadow"></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="layer" id="B-map"><img class="full" id="mapimg" src="assets/map.jpg" alt=""></div>
+          <div class="layer" id="B-detail"><img class="full" src="assets/detail.jpg" alt=""></div>
+          <div class="layer" id="B-youre">
+            <img class="full" src="assets/youre-base.jpg" alt="">
+            <img id="y-pass" src="assets/youre-pass.png" alt="" style="position:absolute;left:106.9px;top:0;width:386.3px;transform-origin:193.9px 0">
+            <img id="y-text" src="assets/youre-text.jpg" alt="" style="position:absolute;left:0;top:721.4px;width:600px">
+            <img id="y-btns" src="assets/youre-buttons.jpg" alt="" style="position:absolute;left:0;top:1049.6px;width:600px">
+          </div>
+          <div class="layer" id="B-notifs"><img id="notif-list" src="assets/notifications.jpg" alt=""></div>
+          <div class="tap" id="tapB"></div>
+          <div class="island"></div>
+          <div class="glare"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chip" id="chipA"><span class="e">📍</span>12 activities near you</div>
+    <div class="chip" id="chipB"><span class="e">🙌</span>5 spots left</div>
+    <div class="chip" id="chipC"><span class="e">🥾</span>Easy · 5 km · 1 hour</div>
+    <div class="chip" id="chipD"><span style="display:flex"><i class="dot" style="background:#7F462D"></i><i class="dot" style="background:#EDBF76"></i><i class="dot" style="background:#486DB1"></i></span>Tolu + 3 others are going</div>
+  </div>
+
+  <div id="confetti"></div>
+
+  <div class="brand" id="end">
+    <div class="mark">{{LOGOMARK}}</div>
+    <div class="word">{{WORDTYPE}}</div>
+    <div class="tag">Find your people, outside.</div>
+    <div class="tag-sub">Discover · Join · Show up</div>
+  </div>
+  <div id="fadeout"></div>
+</div>
+
+<script>
+const DURATION = 35;
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const E = {
+  lin: x => x,
+  // smootherstep: gentle start and stop with no sudden change in speed
+  io: x => x * x * x * (x * (x * 6 - 15) + 10),
+  // long, soft deceleration (like a flick coming to rest)
+  out: x => 1 - Math.pow(1 - x, 5),
+  in: x => x * x,
+  // critically damped spring: fast start, settles without bouncing
+  spring: x => { const w = 8; return (1 - (1 + w * x) * Math.exp(-w * x)) / (1 - (1 + w) * Math.exp(-w)); },
+  // soft spring with a tiny (~3%) overshoot
+  back: x => x >= 1 ? 1 : 1 - Math.exp(-7 * x) * Math.cos(6 * x),
+};
+const mix = (a, b, k) => a + (b - a) * k;
+
+function track(t, keys) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, v1, e] = keys[i], [t0, v0] = keys[i - 1];
+    if (t <= t1) { const k = E[e || 'io'](prog(t, t0, t1)); const o = {}; for (const key in v1) o[key] = mix(v0[key], v1[key], k); return o; }
+  }
+  return keys[keys.length - 1][1];
+}
+
+// Duo layout (rig coordinates). Phones are drawn at 78%.
+const PS = .78;
+const POS = { A: [30, 0], B: [557, 80] };
+
+// Camera over the whole duo: x, y offset and zoom. Flat: no tilt.
+const C = o => ({ x: 0, y: 0, s: 1, ...o });
+const CAM = [
+  [0, C({})],
+  [12.5, C({})],
+  [14.4, C({ x: -461, y: -649, s: 1.75 })],      // into phone B's Join button
+  [15.5, C({ x: -461, y: -649, s: 1.75 })],
+  [17.0, C({ y: 20, s: .97 })],
+  [19.6, C({ y: 10, s: .99 })],
+  [21.0, C({})],
+  [22.7, C({})],
+  [23.8, C({ x: 501, y: 192, s: 1.9 })],         // into phone A's notification
+  [25.9, C({ x: 501, y: 192, s: 1.9 })],
+  [26.7, C({})],
+  [29.7, C({ y: -10, s: 1.02 })],
+];
+// Each phone's own entrance and exit (staggered)
+const PH = {
+  A: [[0, { y: 1500, s: .9 }], [2.9, { y: 1500, s: .9 }], [4.9, { y: 0, s: 1 }, 'spring'], [29.7, { y: 0, s: 1 }], [30.9, { y: 1700, s: .94 }, 'in']],
+  B: [[0, { y: 1500, s: .9 }], [3.1, { y: 1500, s: .9 }], [5.1, { y: 0, s: 1 }, 'spring'], [29.85, { y: 0, s: 1 }], [31.05, { y: 1700, s: .94 }, 'in']],
+};
+
+const CAPS = [['c1', 4.7, 9.4], ['c2', 10.1, 12.9], ['c3', 16.3, 20.8], ['c4', 21.5, 23.3], ['c5', 27.5, 30.2]];
+// Callouts: [id, in, out, x, y, fromX] in rig coordinates
+const CHIPS = [['chipA', 5.7, 9.2, 0, 230, 80], ['chipB', 10.6, 12.9, 640, 300, -80], ['chipC', 11.0, 12.9, 600, 560, -80], ['chipD', 17.3, 20.6, 470, 960, -60]];
+// Taps: [time, phone, x, y] in screen coords (600 x 1301)
+const TAPS = [[9.25, 'A', 300, 733], [15.05, 'B', 300, 1221], [26.95, 'A', 300, 610]];
+
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const bokeh = [];
+for (let i = 0; i < 14; i++) {
+  const d = document.createElement('div'); d.className = 'bokeh';
+  const r = 60 + rnd() * 160, warm = rnd() > .5;
+  d.style.width = d.style.height = (r * 2) + 'px';
+  d.style.background = `radial-gradient(circle, ${warm ? 'rgba(237,191,118,.30)' : 'rgba(199,211,152,.26)'} 0%, rgba(0,0,0,0) 68%)`;
+  $('bokeh').appendChild(d);
+  bokeh.push({ d, x: rnd() * 1080 - r, y: rnd() * 1920 - r, sp: 12 + rnd() * 30, ph: rnd() * 6.28 });
+}
+const COLORS = ['#7F9147', '#C7D398', '#EDBF76', '#CE6C49', '#486DB1', '#BED6EA', '#FBF5E8', '#7F462D'];
+const conf = [];
+const CF_T = 15.7;
+for (let i = 0; i < 160; i++) {
+  const d = document.createElement('div'); d.className = 'cf';
+  const w = 14 + rnd() * 16, h = 8 + rnd() * 8;
+  d.style.width = w + 'px'; d.style.height = h + 'px'; d.style.background = COLORS[i % COLORS.length];
+  if (rnd() > .7) d.style.borderRadius = '50%';
+  $('confetti').appendChild(d);
+  const left = i % 2 === 0;
+  const ang = (left ? -62 : -118) + (rnd() - .5) * 34;
+  const sp = 1900 + rnd() * 1500;
+  conf.push({ d, x0: left ? 40 : 1040, y0: 1960, vx: Math.cos(ang * Math.PI / 180) * sp, vy: Math.sin(ang * Math.PI / 180) * sp,
+    rot: rnd() * 360, vr: (rnd() - .5) * 900, sway: 20 + rnd() * 40, ph: rnd() * 6.28, delay: rnd() * .25 });
+}
+
+function fadeInOut(t, a, b, inDur = .9, outDur = .6) {
+  const i = E.out(prog(t, a, a + inDur)), o = 1 - E.in(prog(t, b - outDur, b));
+  return { i, o, v: Math.min(i, o) };
+}
+
+function render(t) {
+  const kb = 1.04 + t * .0035;
+  $('bg-blur').style.transform = `scale(${kb}) translateY(${-t * 3}px)`;
+  $('bg-soft').style.transform = `scale(${kb}) translateY(${-t * 3}px)`;
+  $('bg-soft').style.opacity = Math.max(1 - E.io(prog(t, 3.0, 4.4)), E.io(prog(t, 30.6, 31.6)));
+  for (const b of bokeh) b.d.style.transform = `translate(${b.x + Math.sin(t * .4 + b.ph) * 24}px, ${b.y - t * b.sp}px)`;
+
+  // Intro
+  const mk = prog(t, .2, 1.0), wd = E.io(prog(t, .7, 1.6)), tg = E.out(prog(t, 1.5, 2.3)), out = E.io(prog(t, 2.9, 3.7));
+  $('intro-mark').style.cssText = `opacity:${mk > 0 ? Math.min(1, mk * 2) : 0};transform:scale(${mix(.3, 1, E.back(mk))})`;
+  $('intro-word').style.clipPath = `inset(0 ${(1 - wd) * 100}% 0 0)`;
+  $('intro-tag').style.cssText = `opacity:${tg};transform:translateY(${(1 - tg) * 30}px)`;
+  $('intro').style.cssText = `opacity:${1 - out};transform:translateY(${-out * 280}px) scale(${1 - out * .15});filter:blur(${out * 10}px)`;
+
+  // Camera and phones
+  const c = track(t, CAM);
+  $('rig').style.transform = `translate(${c.x}px, ${c.y}px) scale(${c.s})`;
+  for (const k of ['A', 'B']) {
+    const p = track(t, PH[k]);
+    const bob = Math.sin(t * .9 + (k === 'A' ? 0 : 2.2)) * 5;
+    const [x, y] = POS[k];
+    $('ph' + k).style.transform = `translate(${x}px, ${y + p.y + bob}px) scale(${PS * p.s})`;
+    $('ph' + k).querySelector('.shadow').style.opacity = clamp(1 - Math.abs(p.y) / 900) * .9;
+  }
+
+  // Captions
+  for (const [id, a, b] of CAPS) {
+    const f = fadeInOut(t, a, b);
+    $(id).style.cssText = `opacity:${f.v};transform:translateY(${(1 - f.i) * 50 - (1 - f.o) * 30}px);filter:blur(${(1 - f.i) * 10}px)`;
+  }
+
+  // Phone A: feed scroll, lock screen, joined activity
+  const sc = mix(0, 1750, E.io(prog(t, 5.1, 7.6))) * (1 - E.out(prog(t, 7.8, 9.0)));
+  $('feed').style.transform = `translateY(${-sc}px)`;
+  const lk = E.io(prog(t, 20.8, 21.4));
+  $('L-lock').style.opacity = lk * (1 - E.io(prog(t, 27.05, 27.5)));
+  const n1 = E.back(prog(t, 22.0, 22.9)), n2 = E.back(prog(t, 24.5, 25.4));
+  const n1h = $('n1').offsetHeight + 16;
+  const press = TAPS[2][0] - t < .1 && t - TAPS[2][0] < .35 ? Math.sin(prog(t, TAPS[2][0] - .1, TAPS[2][0] + .35) * Math.PI) : 0;
+  $('n1').style.cssText = `opacity:${clamp(n1 * 1.5)};transform:translateY(${(1 - n1) * -160 + n2 * n1h}px) scale(${(.92 + n1 * .08) * (1 - .04 * press)})`;
+  $('n2').style.cssText = `opacity:${clamp(n2 * 1.5)};transform:translateY(${(1 - n2) * -160}px) scale(${.92 + n2 * .08})`;
+  const jk = E.out(prog(t, 27.05, 27.8));
+  $('A-joined').style.opacity = jk;
+  $('A-joined').style.transformOrigin = '300px 610px';
+  $('A-joined').style.transform = `scale(${.3 + jk * .7})`;
+
+  // Phone B: map -> detail (slides up after the tap on phone A) -> You're In -> notifications
+  $('mapimg').style.transform = `scale(${1 + E.io(prog(t, 4, 10)) * .06})`;
+  const dk = E.out(prog(t, 9.4, 10.3));
+  $('B-map').style.transform = `scale(${1 - dk * .06})`;
+  $('B-detail').style.transform = `translateY(${(1 - dk) * 1301}px)`;
+  $('B-detail').style.opacity = dk > 0 ? 1 : 0;
+  const yk = E.out(prog(t, 15.4, 16.2));
+  $('B-youre').style.opacity = yk;
+  $('B-youre').style.transform = `scale(${1.03 - yk * .03})`;
+  const drop = E.spring(prog(t, 15.5, 16.5));
+  const su = Math.max(0, t - 16.0);
+  const sway = t > 16.0 ? 4.5 * Math.exp(-1.9 * su) * Math.sin(4.4 * su) : 0;
+  $('y-pass').style.transform = `translateY(${(1 - drop) * -720}px) rotate(${sway}deg)`;
+  const yt = E.out(prog(t, 16.15, 16.95)), yb = E.out(prog(t, 16.45, 17.25));
+  $('y-text').style.opacity = yt; $('y-text').style.transform = `translateY(${(1 - yt) * 36}px)`;
+  $('y-btns').style.opacity = yb; $('y-btns').style.transform = `translateY(${(1 - yb) * 60}px)`;
+  const nk = E.io(prog(t, 20.9, 21.6));
+  $('B-notifs').style.opacity = nk;
+  $('notif-list').style.transform = `translateY(${-E.io(prog(t, 21.8, 25.5)) * 180}px)`;
+
+  // Taps: a plain dot, no ripple
+  for (const k of ['A', 'B']) $('tap' + k).style.opacity = 0;
+  for (const [tt, ph, x, y] of TAPS) {
+    if (t > tt - .4 && t < tt + .5) {
+      const el = $('tap' + ph);
+      const a = E.out(prog(t, tt - .4, tt - .12)), pr = t < tt ? 1 : mix(.82, 1, E.out(prog(t, tt, tt + .2)));
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      el.style.opacity = a * (1 - E.in(prog(t, tt + .15, tt + .45)));
+      el.style.transform = `scale(${mix(.5, 1, a) * pr})`;
+    }
+  }
+
+  // Callouts
+  for (const [id, a, b, x, y, fx] of CHIPS) {
+    const f = fadeInOut(t, a, b, .6, .4);
+    const bob = Math.sin((t - a) * 1.6) * 8;
+    $(id).style.cssText = `left:${x}px;top:${y}px;opacity:${f.v};transform:translate(${(1 - f.i) * fx}px, ${bob}px) scale(${.85 + .15 * E.back(f.i)})`;
+  }
+
+  // Confetti
+  const k = 1.3, g = 2000;
+  for (const p of conf) {
+    const dt = t - CF_T - p.delay;
+    if (dt < 0 || dt > 4.2) { p.d.style.opacity = 0; continue; }
+    const f = (1 - Math.exp(-k * dt)) / k;
+    const x = p.x0 + p.vx * f + Math.sin(dt * 5 + p.ph) * p.sway * clamp(dt);
+    const y = p.y0 + (p.vy + g / k) * f - g * dt / k;
+    p.d.style.opacity = 1 - prog(dt, 3.4, 4.2);
+    p.d.style.transform = `translate(${x}px, ${y}px) rotate(${p.rot + p.vr * dt}deg) rotateX(${dt * 400 + p.ph * 50}deg)`;
+  }
+
+  // End card
+  const e1 = E.out(prog(t, 31.4, 32.3)), e2 = E.out(prog(t, 32.2, 33.0)), e3 = E.out(prog(t, 32.9, 33.6));
+  $('end').style.opacity = e1 > 0 ? 1 : 0;
+  const [em, ew, et, es] = $('end').children;
+  em.style.cssText = `opacity:${e1};transform:scale(${mix(.4, 1, E.back(prog(t, 31.4, 32.3)))})`;
+  ew.style.cssText = `clip-path:inset(0 ${(1 - E.io(prog(t, 31.8, 32.7))) * 100}% 0 0)`;
+  et.style.cssText = `opacity:${e2};transform:translateY(${(1 - e2) * 30}px)`;
+  es.style.cssText = `opacity:${e3 * .78};transform:translateY(${(1 - e3) * 20}px)`;
+  $('fadeout').style.opacity = E.in(prog(t, 34.4, 35));
+}
+
+window.DURATION = DURATION;
+window.render = render;
+window.ready = (async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); render(0); return true; })();
+if (!location.search.includes('frame')) {
+  let t0 = performance.now();
+  const loop = () => { const t = ((performance.now() - t0) / 1000) % DURATION; render(t); requestAnimationFrame(loop); };
+  window.ready.then(loop);
+}
+</script>
+</body>
+</html>
